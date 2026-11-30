@@ -8,6 +8,8 @@ declare -A SATA_DT_MAP=(
 	["diasom,ds-rk3568-som"]=""
 	["diasom,ds-rk3568-som-smarc-evb"]="test_sata"
 	["diasom,ds-rk3588-btb"]=""
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="test_sata"
 )
 
 readonly SATA1_SPEED=150

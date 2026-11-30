@@ -11,6 +11,8 @@ declare -A UART_DT_MAP=(
 	["diasom,ds-rk3568-som-smarc-evb"]="ds_rk3568_som_smarc_evb_test_uart"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb-hat"]="ds_rk3588_btb_evb_hat_test_uart"
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_uart"
 )
 
 check_dependencies_uart() {
@@ -246,6 +248,12 @@ ds_rk3588_btb_evb_hat_test_uart() {
 		"12" "13" \
 		"RS-485_1-RS-485_2" \
 		"9600"
+}
+
+ds_rk3588_smarc_evb_test_uart() {
+	generate_uart_test_self "S6" "UART6 (SER0)"
+	generate_uart_test_self "S9" "UART9 (SER2)"
+	generate_uart_test_self "S1" "UART1 (SER3)"
 }
 
 if ! declare -F check_dependencies &>/dev/null; then

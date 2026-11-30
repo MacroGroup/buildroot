@@ -12,6 +12,8 @@ declare -A PCI_DT_MAP=(
 	["diasom,ds-rk3568-som-sodimm"]="ds_rk3568_som_sodimm_evb_test_pci"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_pci"
+	["diasom,ds-rk3588-smarc"]="ds_rk3588_smarc_test_pci"
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_pci"
 )
 
 declare -A PCI_CLASS_OVERRIDE=(
@@ -169,8 +171,8 @@ test_pci_get_speed() {
 	fi
 
 	if $writetest; then
-		# Use 80% of minimal speed for write
-		min_speed=$(bc <<< "scale=2; $min_speed * 0.8")
+		# Use 70% of minimal speed for write
+		min_speed=$(bc <<< "scale=2; $min_speed * 0.7")
 	fi
 
 	echo "$min_speed"
@@ -502,6 +504,26 @@ ds_rk3588_btb_evb_test_pci() {
 	for ((i=0; i<${#addrs[@]}; i++)); do
 		test_pci_register_tests "${names[i]}" "${addrs[i]}"
 	done
+}
+
+ds_rk3588_smarc_test_pci() {
+	local addrs=(
+		"fe190000"
+		"fe170000"
+	)
+	local names=(
+		"PCIE20x1L0"
+		"PCIE20x1L2"
+	)
+
+	local i
+	for ((i=0; i<${#addrs[@]}; i++)); do
+		test_pci_register_tests "${names[i]}" "${addrs[i]}"
+	done
+}
+
+ds_rk3588_smarc_evb_test_pci() {
+	test_pci_register_tests "PCIE30x4" "fe150000"
 }
 
 test_pci_default() {

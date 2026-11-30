@@ -11,6 +11,8 @@ declare -A HDMI_DT_MAP=(
 	["diasom,ds-rk3568-som-sodimm-evb"]="test_hdmi0"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="test_hdmi0_hdmi1"
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="test_hdmi0"
 )
 
 check_dependencies_hdmi() {

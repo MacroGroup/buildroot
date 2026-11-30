@@ -12,6 +12,8 @@ declare -A USB_DT_MAP=(
 	["diasom,ds-rk3568-som-sodimm"]="ds_rk3568_som_sodimm_test_usb"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_usb"
+	["diasom,ds-rk3588-smarc"]="ds_rk3588_smarc_test_usb"
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_usb"
 )
 
 declare -A USB_DISABLE_TESTS
@@ -842,6 +844,43 @@ ds_rk3588_btb_evb_test_usb() {
 		"X27"
 		"X27"
 		"X28"
+	)
+
+	local i
+	for ((i=0; i<${#addrs[@]}; i++)); do
+		test_usb_register_tests "${names[i]}" "${addrs[i]}"
+	done
+}
+
+ds_rk3588_smarc_test_usb() {
+	local addrs=(
+		"fc000000"
+		"fc400000"
+	)
+	local names=(
+		"OTG0 (USB0)"
+		"HOST1 (SMARC Internal)"
+	)
+
+	local i
+	for ((i=0; i<${#addrs[@]}; i++)); do
+		test_usb_register_tests "${names[i]}" "${addrs[i]}"
+	done
+
+	local expected_devices=(
+		"05e3:0610:(USB 2.0 Hub)"
+		"05e3:0620:(USB 3.0 Hub)"
+	)
+
+	test_usb_register_expected_devices_tests expected_devices
+}
+
+ds_rk3588_smarc_evb_test_usb() {
+	local addrs=(
+		"fc800000"
+	)
+	local names=(
+		"HOST0 (USB1)"
 	)
 
 	local i

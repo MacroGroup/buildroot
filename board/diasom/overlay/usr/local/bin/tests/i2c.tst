@@ -12,6 +12,8 @@ declare -A I2C_DT_MAP=(
 	["diasom,ds-rk3588-btb"]="ds_rk3588_btb_test_i2c"
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_i2c"
 	["diasom,ds-rk3588-btb-evb-hat"]="ds_rk3588_btb_evb_hat_test_i2c"
+	["diasom,ds-rk3588-smarc"]="ds_rk3588_smarc_test_i2c"
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_i2c"
 )
 
 check_dependencies_i2c() {
@@ -19,6 +21,7 @@ check_dependencies_i2c() {
 	deps+=(@i2c_device_test)
 	deps+=(@ver_get_ds_rk3568_som_version @ver_get_ds_rk3568_som_evb_version)
 	deps+=(@ver_get_ds_rk3568_som_smarc_version)
+	deps+=(@ver_get_ds_rk3588_smarc_evb_version)
 	check_dependencies "I2C" "${deps[@]}"
 }
 
@@ -76,6 +79,17 @@ ds_imx8m_som_evb_test_i2c() {
 	generate_i2c_bus_test 1 "I2C2 Bus" 0
 }
 
+ds_rk3568_som_test_i2c() {
+	local devs="0x20:PMIC"
+
+	ver_get_ds_rk3568_som_version &>/dev/null
+	if [[ "$SOM_VERSION" -ge 0x200 ]]; then
+		devs+=",0x1c:TCS4525"
+	fi
+
+	generate_i2c_bus_test 0 "I2C0 Bus (SOM)" 0 "$devs"
+}
+
 ds_rk3568_som_evb_test_i2c4_0x70() {
 	i2c_device_test 4 0x70
 	local ret=$?
@@ -111,6 +125,11 @@ ds_rk3568_som_evb_test_i2c4() {
 	return 1
 }
 
+ds_rk3568_som_evb_test_i2c() {
+	register_test "@ds_rk3568_som_evb_test_i2c4" "I2C4 Bus"
+	generate_i2c_bus_test 1 "I2C1 Bus" 0 "0x22:FUSB302"
+}
+
 ds_rk3568_som_smarc_test_i2c2_0x70() {
 	i2c_device_test 2 0x70
 	local ret=$?
@@ -124,33 +143,6 @@ ds_rk3568_som_smarc_test_i2c2_0x70() {
 		generate_i2c_bus_test 8 "I2C8 Bus (I2C_LCD)" 2
 		generate_i2c_bus_test 7 "I2C7 Bus (I2C_CAM1)" 2
 		generate_i2c_bus_test 6 "I2C6 Bus (I2C_CAM0)" 2
-	fi
-
-	return $ret
-}
-
-ds_rk3568_som_sodimm_test_i2c4_0x70() {
-	i2c_device_test 4 0x70
-	local ret=$?
-
-	if [ $ret -eq 0 ]; then
-		generate_i2c_bus_test 9 "I2C9 Bus (SODIMM Internal)" 2 "0x68:M41T62"
-		generate_i2c_bus_test 8 "I2C8 Bus (SODIMM I2C2)" 2
-		generate_i2c_bus_test 7 "I2C7 Bus (SODIMM I2C1)" 2
-		generate_i2c_bus_test 6 "I2C6 Bus (SODIMM I2C0)" 2
-	fi
-
-	return $ret
-}
-
-ds_rk3588_btb_evb_test_i2c3_0x70() {
-	i2c_device_test 3 0x70
-	local ret=$?
-
-	if [ $ret -eq 0 ]; then
-		generate_i2c_bus_test 11 "I2C11 Bus (TYPEC0)" 2 "0x22:FUSB302"
-		generate_i2c_bus_test 10 "I2C10 Bus (CAM1)" 2
-		generate_i2c_bus_test 9 "I2C9 Bus (CAM0)" 2
 	fi
 
 	return $ret
@@ -171,6 +163,33 @@ ds_rk3568_som_smarc_test_i2c2() {
 	return 1
 }
 
+ds_rk3568_som_smarc_test_i2c() {
+	local devs=""
+
+	ver_get_ds_rk3568_som_smarc_version &>/dev/null
+	if [[ "$MOD_VERSION" -eq 0x111 ]]; then
+		devs+="0x68:RTC,0x51:EEPROM,0x50:EEPROM"
+	fi
+
+	generate_i2c_bus_test 4 "I2C4 Bus (I2C_PM)" 0
+	generate_i2c_bus_test 3 "I2C3 Bus (I2C_GP)" 0 "$devs"
+	register_test "@ds_rk3568_som_smarc_test_i2c2" "I2C2 Bus (SMARC Internal)"
+}
+
+ds_rk3568_som_sodimm_test_i2c4_0x70() {
+	i2c_device_test 4 0x70
+	local ret=$?
+
+	if [ $ret -eq 0 ]; then
+		generate_i2c_bus_test 9 "I2C9 Bus (SODIMM Internal)" 2 "0x68:M41T62"
+		generate_i2c_bus_test 8 "I2C8 Bus (SODIMM I2C2)" 2
+		generate_i2c_bus_test 7 "I2C7 Bus (SODIMM I2C1)" 2
+		generate_i2c_bus_test 6 "I2C6 Bus (SODIMM I2C0)" 2
+	fi
+
+	return $ret
+}
+
 ds_rk3568_som_sodimm_test_i2c4() {
 	if [ -e /dev/i2c-4 ]; then
 		register_test "@ds_rk3568_som_sodimm_test_i2c4_0x70" "I2C4 Device 0x70 (I2C MUX)" 1
@@ -187,35 +206,6 @@ ds_rk3568_som_sodimm_test_i2c4() {
 	return 1
 }
 
-ds_rk3568_som_test_i2c() {
-	local devs="0x20:PMIC"
-
-	ver_get_ds_rk3568_som_version &>/dev/null
-	if [[ "$SOM_VERSION" -ge 0x200 ]]; then
-		devs+=",0x1c:TCS4525"
-	fi
-
-	generate_i2c_bus_test 0 "I2C0 Bus (SOM)" 0 "$devs"
-}
-
-ds_rk3568_som_evb_test_i2c() {
-	register_test "@ds_rk3568_som_evb_test_i2c4" "I2C4 Bus"
-	generate_i2c_bus_test 1 "I2C1 Bus" 0 "0x22:FUSB302"
-}
-
-ds_rk3568_som_smarc_test_i2c() {
-	local devs=""
-
-	ver_get_ds_rk3568_som_smarc_version &>/dev/null
-	if [[ "$MOD_VERSION" -eq 0x111 ]]; then
-		devs+="0x68:RTC,0x51:EEPROM,0x50:EEPROM"
-	fi
-
-	generate_i2c_bus_test 4 "I2C4 Bus (I2C_PM)" 0
-	generate_i2c_bus_test 3 "I2C3 Bus (I2C_GP)" 0 "$devs"
-	register_test "@ds_rk3568_som_smarc_test_i2c2" "I2C2 Bus (SMARC Internal)"
-}
-
 ds_rk3568_som_sodimm_test_i2c() {
 	register_test "ds_rk3568_som_sodimm_test_i2c4" "I2C4 Bus (SODIMM Internal)"
 	generate_i2c_bus_test 1 "I2C1 Bus (I2C_CAM)" 0
@@ -227,9 +217,22 @@ ds_rk3588_btb_test_i2c() {
 	generate_i2c_bus_test 0 "I2C0 Bus (BTB)" 0 "0x43:RK8603,0x42:RK8602"
 }
 
+ds_rk3588_btb_evb_test_i2c3_0x70() {
+	i2c_device_test 3 0x70
+	local ret=$?
+
+	if [ $ret -eq 0 ]; then
+		generate_i2c_bus_test 11 "I2C11 Bus (TYPEC0)" 2 "0x22:FUSB302"
+		generate_i2c_bus_test 10 "I2C10 Bus (CAM1)" 2
+		generate_i2c_bus_test 9 "I2C9 Bus (CAM0)" 2
+	fi
+
+	return $ret
+}
+
 ds_rk3588_btb_evb_test_i2c3() {
 	if [ -e /dev/i2c-3 ]; then
-		register_test "@ds_rk3588_btb_evb_test_i2c3_0x70" "I2C3 Device 0x70 (TCA9546)" 1
+		register_test "@ds_rk3588_btb_evb_test_i2c3_0x70" "I2C3 Device 0x70 (PCA9546)" 1
 
 		echo "OK"
 
@@ -249,6 +252,53 @@ ds_rk3588_btb_evb_test_i2c() {
 ds_rk3588_btb_evb_hat_test_i2c() {
 	generate_i2c_bus_test 4 "I2C4 Bus (HAT)" 0 "0x20:PCF8574"
 	generate_i2c_bus_test 1 "I2C1 Bus (HAT)" 0 "0x20:PCF8574,0x08:ES8156"
+}
+
+ds_rk3588_smarc_test_i2c6_0x70() {
+	i2c_device_test 6 0x70
+	local ret=$?
+
+	if [ $ret -eq 0 ]; then
+		generate_i2c_bus_test 12 "I2C12 Bus (I2C_CAN3)" 2
+		generate_i2c_bus_test 11 "I2C11 Bus (I2C_CAM2)" 2
+		generate_i2c_bus_test 10 "I2C10 Bus (I2C_CAM1)" 2
+		generate_i2c_bus_test 9 "I2C9 Bus (I2C_CAM0)" 2
+	fi
+
+	return $ret
+}
+
+ds_rk3588_smarc_test_i2c6() {
+	if [ -e /dev/i2c-6 ]; then
+		register_test "@ds_rk3588_smarc_test_i2c6_0x70" "I2C6 Device 0x70 (PCA9546)" 1
+
+		echo "OK"
+
+		return 0
+	fi
+
+	echo "Missing"
+
+	return 1
+}
+
+ds_rk3588_smarc_test_i2c() {
+	local i2c5_devs="0x51:EEPROM,0x50:EEPROM"
+
+	ver_get_ds_rk3588_smarc_evb_version &>/dev/null
+	if [[ "$EVB_VERSION" -eq 0x001 ]]; then
+		i2c5_devs+=",0x11:ES8316"
+	fi
+
+	register_test "@ds_rk3588_smarc_test_i2c6" "I2C6 Bus (SMARC Internal)"
+	generate_i2c_bus_test 5 "I2C5 Bus (I2C_GP)" 0 "$i2c5_devs"
+	generate_i2c_bus_test 2 "I2C2 Bus (SMARC Internal)" 0 "0x68:M41T62,0x42:RK8602,0x2d:LT9211D"
+	generate_i2c_bus_test 0 "I2C0 Bus (SMARC Internal)" 0 "0x68:PI6CG18801,0x43:RK8603,0x42:RK8602,0x23:RK806,0x22:PCAL6524"
+}
+
+ds_rk3588_smarc_evb_test_i2c() {
+	generate_i2c_bus_test 7 "I2C7 Bus (I2C_PM)" 0 "0x53:EEPROM"
+	generate_i2c_bus_test 4 "I2C4 Bus (MDIO)" 0 "0x53:EEPROM"
 }
 
 test_i2c_default() {

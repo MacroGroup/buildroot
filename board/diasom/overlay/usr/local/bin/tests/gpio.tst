@@ -12,6 +12,8 @@ declare -A GPIO_DT_MAP=(
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_gpio"
 	["diasom,ds-rk3588-btb-evb-hat"]="ds_rk3588_btb_evb_hat_test_gpio"
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_gpio"
 )
 
 check_dependencies_gpio() {
@@ -303,6 +305,15 @@ ds_rk3588_btb_evb_hat_test_gpio() {
 		"gpio2	20	gpio3	16	GPIO2_C4-GPIO3_C0	1"
 		"gpio1	2	gpio1	30	GPIO1_A2-GPIO1_D6	1"
 		"gpio1	19	gpio3	10	GPIO1_C3-GPIO3_B2	1"
+	)
+
+	register_gpio_pair_tests "${gpio_tests[@]}"
+}
+
+ds_rk3588_smarc_evb_test_gpio() {
+	local gpio_tests=(
+		"gpio1	21	gpio1	28	I2S0_LRCK-I2S0_SDIN	1"
+		"gpio1	19	gpio1	23	I2S0_CK-I2S0_SDOUT	1"
 	)
 
 	register_gpio_pair_tests "${gpio_tests[@]}"

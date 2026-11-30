@@ -12,6 +12,8 @@ declare -A ETH_DT_MAP=(
 	["diasom,ds-rk3568-som-sodimm-evb"]="ds_rk3568_som_sodimm_evb_test_eth"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_eth"
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_eth"
 )
 
 declare -a ETH_INTERFACES
@@ -281,6 +283,12 @@ ds_rk3588_btb_evb_test_eth()
 	register_test "test_eth_end1_with_loop" "Ethernet 1"
 	register_test "test_eth_end2" "Ethernet 2"
 	register_test "test_eth_end3_with_loop" "Ethernet 3"
+}
+
+ds_rk3588_smarc_evb_test_eth()
+{
+	register_test "test_eth_end0" "Ethernet 0 (GBE0)"
+	register_test "test_eth_end1_with_loop" "Ethernet 1 (GBE1)"
 }
 
 test_eth_default() {
