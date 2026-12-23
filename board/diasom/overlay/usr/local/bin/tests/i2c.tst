@@ -292,6 +292,7 @@ ds_rk3588_smarc_test_i2c() {
 
 	register_test "@ds_rk3588_smarc_test_i2c6" "I2C6 Bus (SMARC Internal)"
 	generate_i2c_bus_test 5 "I2C5 Bus (I2C_GP)" 0 "$i2c5_devs"
+	generate_i2c_bus_test 3 "I2C3 Bus (I2C_LCD)" 0 ""
 	generate_i2c_bus_test 2 "I2C2 Bus (SMARC Internal)" 0 "0x68:M41T62,0x42:RK8602,0x2d:LT9211D"
 	generate_i2c_bus_test 0 "I2C0 Bus (SMARC Internal)" 0 "0x68:PI6CG18801,0x43:RK8603,0x42:RK8602,0x23:RK806,0x22:PCAL6524"
 }

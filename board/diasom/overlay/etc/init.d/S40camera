@@ -156,8 +156,16 @@ init_camera_rk3588()
 {
 	[[ -d /sys/bus/platform/devices/fedc0000.phy ]] || return
 
-	init_camera_rk3588_csix "CSI2" "dw-mipi-csi2rx fdd30000.csi" "rkcif-mipi2" 9
-	init_camera_rk3588_csix "CSI4" "dw-mipi-csi2rx fdd50000.csi" "rkcif-mipi4" 10
+	local COMPATIBLE
+	COMPATIBLE=$(tr '\0' '\n' < /proc/device-tree/compatible 2>/dev/null)
+
+	if echo "$COMPATIBLE" | grep -qx "diasom,ds-rk3588-btb-evb"; then
+		init_camera_rk3588_csix "CSI2" "dw-mipi-csi2rx fdd30000.csi" "rkcif-mipi2" 9
+		init_camera_rk3588_csix "CSI4" "dw-mipi-csi2rx fdd50000.csi" "rkcif-mipi4" 10
+	elif echo "$COMPATIBLE" | grep -qx "diasom,ds-rk3588-smarc-evb"; then
+		init_camera_rk3588_csix "CSI2" "dw-mipi-csi2rx fdd30000.csi" "rkcif-mipi2" 11
+		init_camera_rk3588_csix "CSI4" "dw-mipi-csi2rx fdd50000.csi" "rkcif-mipi4" 12
+	fi
 }
 
 case "$1" in

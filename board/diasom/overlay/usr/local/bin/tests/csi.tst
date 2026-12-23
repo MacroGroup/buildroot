@@ -12,6 +12,8 @@ declare -A CSI_DT_MAP=(
 	["diasom,ds-rk3568-som-sodimm-evb"]="ds_rk3568_som_sodimm_evb_test_csi"
 	["diasom,ds-rk3588-btb"]=""
 	["diasom,ds-rk3588-btb-evb"]="ds_rk3588_btb_evb_test_csi"
+	["diasom,ds-rk3588-smarc"]=""
+	["diasom,ds-rk3588-smarc-evb"]="ds_rk3588_smarc_evb_test_csi"
 )
 
 check_dependencies_csi() {
@@ -173,6 +175,11 @@ ds_rk3588_btb_evb_test_csi() {
 	register_test "test_cif_csi2" "CSI2 (CSI0)"
 	register_test "test_cif_csi4" "CSI4 (CSI1)"
 	register_test "test_hdmirx" "HDMIRX"
+}
+
+ds_rk3588_smarc_evb_test_csi() {
+	register_test "test_cif_csi2" "CSI2 (CAM3)"
+	register_test "test_cif_csi4" "CSI4 (CAM4)"
 }
 
 if ! declare -F check_dependencies &>/dev/null; then

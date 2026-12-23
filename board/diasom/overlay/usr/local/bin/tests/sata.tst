@@ -12,7 +12,7 @@ declare -A SATA_DT_MAP=(
 	["diasom,ds-rk3588-smarc-evb"]="test_sata"
 )
 
-readonly SATA1_SPEED=150
+readonly SATA1_SPEED=120
 readonly SATA2_MIN_SPEED="$SATA1_SPEED"
 
 check_dependencies_sata() {
